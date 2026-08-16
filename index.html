@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房貸試算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F6F1E6;
+    --card:#FFFDF9;
+    --ink:#2A2420;
+    --ink-soft:#8a8074;
+    --ink-faint:#b8ae9f;
+    --line:#E6DDC9;
+    --red:#A5352B;
+    --red-dark:#7C2620;
+    --red-soft:#F8E7E2;
+    --red-soft-line:#E9B9AE;
+    --gold:#B08627;
+    --gold-soft:#F6EBD2;
+    --green:#3F7D4F;
+    --green-soft:#E4F0E5;
+    --amber:#B4791E;
+    --amber-soft:#FBEEDB;
+    --radius:16px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Noto Sans TC',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:36px 20px 80px;
+  }
+  .masthead{
+    text-align:center;
+    margin-bottom:28px;
+  }
+  .masthead .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    color:var(--red);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .masthead h1{
+    font-family:'Noto Serif TC',serif;
+    font-weight:900;
+    font-size:38px;
+    margin:0 0 10px;
+    letter-spacing:.02em;
+  }
+  .masthead p{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0;
+  }
+
+  /* mode tabs */
+  .mode-tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .mode-tab{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    text-align:left;
+  }
+  .mode-tab:hover{border-color:var(--red-soft-line);}
+  .mode-tab .icon{
+    width:42px;height:42px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+    border-radius:12px;
+    background:var(--cream);
+  }
+  .mode-tab .title{font-weight:700;font-size:15.5px;margin-bottom:2px;}
+  .mode-tab .sub{font-size:12.5px;color:var(--ink-soft);}
+  .mode-tab.active{
+    border-color:var(--red);
+    background:var(--red-soft);
+    box-shadow:0 0 0 1px var(--red) inset;
+  }
+  .mode-tab.active .title{color:var(--red-dark);}
+  .mode-tab.active .icon{background:#fff;}
+
+  /* panel */
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 26px 30px;
+    margin-bottom:20px;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:20px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .panel-head .bar{width:4px;height:18px;background:var(--red);border-radius:2px;}
+  .panel-head h2{font-family:'Noto Serif TC',serif;font-size:19px;margin:0;font-weight:700;}
+  .panel-head .hint{margin-left:auto;font-size:12px;color:var(--ink-faint);}
+
+  .field{margin-bottom:22px;}
+  .field:last-child{margin-bottom:0;}
+  .field-label{
+    display:flex;align-items:center;gap:8px;
+    font-weight:700;font-size:14.5px;margin-bottom:10px;
+  }
+  .field-label .req{color:var(--red);}
+  .field-label .tag{
+    font-size:11px;font-weight:500;color:var(--ink-soft);
+    background:var(--cream);border:1px solid var(--line);
+    padding:2px 8px;border-radius:20px;
+  }
+
+  .input-money{
+    position:relative;
+    display:flex;align-items:center;
+  }
+  .input-money input{
+    width:100%;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:19px;font-weight:600;
+    padding:14px 52px 14px 16px;
+    border:1.5px solid var(--line);
+    border-radius:var(--radius-sm);
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s;
+  }
+  .input-money input:focus{border-color:var(--red);}
+  .input-money input::placeholder{color:var(--ink-faint);font-weight:400;}
+  .input-money .unit{
+    position:absolute;right:16px;
+    font-size:13px;color:var(--ink-soft);font-weight:600;
+  }
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;}
+  .chip{
+    padding:9px 16px;
+    border:1.5px solid var(--line);
+    border-radius:999px;
+    background:#fff;
+    font-size:13.5px;font-weight:600;
+    cursor:pointer;
+    color:var(--ink);
+    transition:all .12s ease;
+    white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--red-soft-line);}
+  .chip.selected{
+    background:var(--red);
+    border-color:var(--red);
+    color:#fff;
+  }
+  .chip.small{padding:7px 13px;font-size:12.5px;}
+
+  .pill-group{display:flex;flex-wrap:wrap;gap:9px;}
+  .custom-input{
+    margin-top:10px;
+    display:none;
+    align-items:center;
+    gap:8px;
+  }
+  .custom-input.show{display:flex;}
+  .custom-input input{
+    width:110px;
+    padding:9px 10px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    outline:none;
+  }
+  .custom-input input:focus{border-color:var(--red);}
+  .custom-input span{font-size:12.5px;color:var(--ink-soft);}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  @media (max-width:600px){.two-col{grid-template-columns:1fr;gap:22px;}}
+
+  .refbox{
+    margin-top:14px;
+    background:var(--gold-soft);
+    border-left:3px solid var(--gold);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:12.5px;
+    color:#5c4712;
+    line-height:1.6;
+  }
+  .refbox b{color:var(--red-dark);}
+
+  .income-note{
+    margin-top:10px;font-size:12px;color:var(--ink-faint);
+  }
+
+  /* buttons */
+  .btn-row{display:grid;grid-template-columns:1fr 2fr;gap:14px;}
+  @media (max-width:520px){.btn-row{grid-template-columns:1fr;}}
+  .btn{
+    padding:16px;
+    border-radius:var(--radius-sm);
+    font-size:16px;font-weight:700;
+    cursor:pointer;
+    border:1.5px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    transition:all .12s ease;
+    font-family:'Noto Sans TC',sans-serif;
+  }
+  .btn:hover{border-color:var(--ink-faint);}
+  .btn-primary{
+    background:var(--red);
+    border-color:var(--red);
+    color:#fff;
+  }
+  .btn-primary:hover{background:var(--red-dark);border-color:var(--red-dark);}
+
+  /* results */
+  #results{display:none;}
+  #results.show{display:block;}
+
+  .result-hero{
+    background:linear-gradient(155deg,#3a2620,#241612);
+    border-radius:var(--radius);
+    padding:28px 26px;
+    color:#f3ece2;
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .result-hero::before{
+    content:'';
+    position:absolute; right:-40px; top:-40px;
+    width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(165,53,43,.55),transparent 70%);
+  }
+  .result-hero .label{
+    font-size:12.5px;letter-spacing:.1em;color:#d8b9a8;
+    font-family:'IBM Plex Mono',monospace;font-weight:600;
+    margin-bottom:8px;position:relative;
+  }
+  .result-hero .big{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:40px;font-weight:700;
+    position:relative;
+    margin-bottom:4px;
+  }
+  .result-hero .big small{font-size:17px;font-weight:500;color:#d8b9a8;margin-left:6px;}
+  .result-hero .sub{font-size:13px;color:#c9bdb1;position:relative;}
+  .hero-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+    margin-top:20px;position:relative;
+  }
+  @media (max-width:560px){.hero-grid{grid-template-columns:1fr;}}
+  .hero-stat .k{font-size:12px;color:#c9bdb1;margin-bottom:4px;}
+  .hero-stat .v{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:700;}
+  .hero-stat .v small{font-size:12px;font-weight:500;color:#d8b9a8;}
+
+  .stat-cards{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;
+  }
+  @media (max-width:640px){.stat-cards{grid-template-columns:1fr 1fr;}}
+  .stat-card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px;
+  }
+  .stat-card .k{font-size:12px;color:var(--ink-soft);margin-bottom:6px;font-weight:600;}
+  .stat-card .v{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:700;color:var(--ink);}
+  .stat-card .v small{font-size:11px;color:var(--ink-faint);font-weight:500;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th,td{padding:10px 10px;text-align:right;border-bottom:1px solid var(--line);}
+  th:first-child,td:first-child{text-align:left;}
+  th{color:var(--ink-soft);font-weight:600;font-size:12.5px;}
+  td{font-family:'IBM Plex Mono',monospace;font-weight:500;}
+  tr.highlight td{background:var(--red-soft);font-weight:700;color:var(--red-dark);}
+  tr.highlight td:first-child{border-left:3px solid var(--red);}
+
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:700;
+  }
+  .badge.green{background:var(--green-soft);color:var(--green);}
+  .badge.amber{background:var(--amber-soft);color:var(--amber);}
+  .badge.red{background:var(--red-soft);color:var(--red-dark);}
+
+  .chart-wrap{margin-top:6px;}
+  .chart-legend{display:flex;gap:18px;margin-bottom:12px;font-size:12.5px;color:var(--ink-soft);}
+  .chart-legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+
+  .foot-note{
+    font-size:12px;color:var(--ink-faint);text-align:center;margin-top:26px;line-height:1.8;
+  }
+  .section-title{
+    font-family:'Noto Serif TC',serif;font-weight:700;font-size:16px;
+    margin:0 0 14px;display:flex;align-items:center;gap:8px;
+  }
+  .section-title .bar{width:4px;height:14px;background:var(--gold);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="eyebrow">MORTGAGE PLANNER</div>
+    <h1>房貸試算</h1>
+    <p>每月能繳多少？算出可貸金額與買房預算 — 或反過來，算出每月要繳多少</p>
+  </div>
+
+  <div class="mode-tabs">
+    <div class="mode-tab active" data-mode="reverse" id="tabReverse">
+      <div class="icon">💰</div>
+      <div>
+        <div class="title">每月能繳 → 可貸多少</div>
+        <div class="sub">買房預算反向試算</div>
+      </div>
+    </div>
+    <div class="mode-tab" data-mode="forward" id="tabForward">
+      <div class="icon">🏠</div>
+      <div>
+        <div class="title">貸款多少 → 月付多少</div>
+        <div class="sub">正向月付試算</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVERSE MODE PANEL -->
+  <div class="panel" id="panelReverse">
+    <div class="panel-head"><div class="bar"></div><h2>每月可繳金額</h2></div>
+
+    <div class="field">
+      <div class="field-label">每月可繳金額 <span class="req">*</span></div>
+      <div class="input-money">
+        <input type="text" inputmode="numeric" id="monthlyBudget" placeholder="例：35,000">
+        <span class="unit">元</span>
+      </div>
+      <div class="chip-row" id="budgetChips">
+        <div class="chip" data-val="20000">2 萬</div>
+        <div class="chip" data-val="30000">3 萬</div>
+        <div class="chip" data-val="40000">4 萬</div>
+        <div class="chip" data-val="50000">5 萬</div>
+        <div class="chip" data-val="60000">6 萬</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">家庭月收入 <span class="tag">選填・用於評估負擔比例</span></div>
+      <div class="input-money">
+        <input type="text" inputmode="numeric" id="monthlyIncomeR" placeholder="例：90,000">
+        <span class="unit">元</span>
+      </div>
+      <div class="income-note">房貸月付建議不超過家庭月收入的 1/3，超過 40% 屬於較高負擔</div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <div class="field-label">貸款年限 <span class="req">*</span></div>
+        <div class="pill-group" data-group="termR">
+          <div class="chip" data-val="20">20 年</div>
+          <div class="chip selected" data-val="30">30 年</div>
+          <div class="chip" data-val="40">40 年</div>
+          <div class="chip" data-val="custom">自填</div>
+        </div>
+        <div class="custom-input" id="termRCustomWrap">
+          <input type="number" id="termRCustom" min="1" max="50" value="35"><span>年</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">寬限期 <span class="tag">前 N 年只繳利息</span></div>
+        <div class="pill-group" data-group="graceR">
+          <div class="chip selected" data-val="0">無</div>
+          <div class="chip" data-val="3">3 年</div>
+          <div class="chip" data-val="5">5 年</div>
+          <div class="chip" data-val="custom">自填</div>
+        </div>
+        <div class="custom-input" id="graceRCustomWrap">
+          <input type="number" id="graceRCustom" min="1" max="10" value="2"><span>年</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">頭期款比例 <span class="tag">用於推算建議房屋總價</span></div>
+      <div class="pill-group" data-group="downR">
+        <div class="chip selected" data-val="20">2 成（20%）</div>
+        <div class="chip" data-val="30">3 成（30%）</div>
+        <div class="chip" data-val="40">4 成（40%）</div>
+        <div class="chip" data-val="custom">自填</div>
+      </div>
+      <div class="custom-input" id="downRCustomWrap">
+        <input type="number" id="downRCustom" min="1" max="90" value="25"><span>%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORWARD MODE PANEL -->
+  <div class="panel" id="panelForward" style="display:none;">
+    <div class="panel-head"><div class="bar"></div><h2>貸款資訊</h2></div>
+
+    <div class="field">
+      <div class="field-label">貸款金額 <span class="req">*</span></div>
+      <div class="input-money">
+        <input type="text" inputmode="numeric" id="loanAmount" placeholder="例：8,000,000">
+        <span class="unit">元</span>
+      </div>
+      <div class="chip-row" id="loanChips">
+        <div class="chip" data-val="3000000">300 萬</div>
+        <div class="chip" data-val="5000000">500 萬</div>
+        <div class="chip" data-val="8000000">800 萬</div>
+        <div class="chip" data-val="10000000">1000 萬</div>
+        <div class="chip" data-val="15000000">1500 萬</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">家庭月收入 <span class="tag">選填・用於評估負擔比例</span></div>
+      <div class="input-money">
+        <input type="text" inputmode="numeric" id="monthlyIncomeF" placeholder="例：90,000">
+        <span class="unit">元</span>
+      </div>
+      <div class="income-note">房貸月付建議不超過家庭月收入的 1/3，超過 40% 屬於較高負擔</div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <div class="field-label">貸款年限 <span class="req">*</span></div>
+        <div class="pill-group" data-group="termF">
+          <div class="chip" data-val="20">20 年</div>
+          <div class="chip selected" data-val="30">30 年</div>
+          <div class="chip" data-val="40">40 年</div>
+          <div class="chip" data-val="custom">自填</div>
+        </div>
+        <div class="custom-input" id="termFCustomWrap">
+          <input type="number" id="termFCustom" min="1" max="50" value="35"><span>年</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">寬限期 <span class="tag">前 N 年只繳利息</span></div>
+        <div class="pill-group" data-group="graceF">
+          <div class="chip selected" data-val="0">無</div>
+          <div class="chip" data-val="3">3 年</div>
+          <div class="chip" data-val="5">5 年</div>
+          <div class="chip" data-val="custom">自填</div>
+        </div>
+        <div class="custom-input" id="graceFCustomWrap">
+          <input type="number" id="graceFCustom" min="1" max="10" value="2"><span>年</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">頭期款比例 <span class="tag">選填・用於推算房屋總價與自備款</span></div>
+      <div class="pill-group" data-group="downF">
+        <div class="chip selected" data-val="20">2 成（20%）</div>
+        <div class="chip" data-val="30">3 成（30%）</div>
+        <div class="chip" data-val="40">4 成（40%）</div>
+        <div class="chip" data-val="custom">自填</div>
+      </div>
+      <div class="custom-input" id="downFCustomWrap">
+        <input type="number" id="downFCustom" min="1" max="90" value="25"><span>%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RATE PANEL -->
+  <div class="panel">
+    <div class="panel-head"><div class="bar"></div><h2>利率設定</h2></div>
+    <div class="field" style="margin-bottom:0;">
+      <div class="field-label">年利率 <span class="req">*</span></div>
+      <div class="input-money">
+        <input type="text" inputmode="decimal" id="rate" value="2.2">
+        <span class="unit">%</span>
+      </div>
+      <div class="refbox">
+        參考利率：新青安 <b>1.775%</b>（2026/7 補貼結束）／一般房貸約 <b>2.2%～2.4%</b>（2026 五大行庫平均約 2.32%）。實際核准利率依銀行與個人條件而定，僅供試算參考。
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <div class="btn" id="btnReset">清空重置</div>
+    <div class="btn btn-primary" id="btnCalc">開始試算</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <div class="result-hero" id="heroBlock"></div>
+
+    <div class="stat-cards" id="statCards"></div>
+
+    <div class="panel">
+      <div class="section-title"><div class="bar"></div>不同貸款年限比較</div>
+      <table id="termTable"></table>
+    </div>
+
+    <div class="panel" id="downPanel">
+      <div class="section-title"><div class="bar"></div>不同頭期款比例比較</div>
+      <table id="downTable"></table>
+    </div>
+
+    <div class="panel">
+      <div class="section-title"><div class="bar"></div>本息攤還趨勢</div>
+      <div class="chart-wrap">
+        <div class="chart-legend">
+          <span><span class="dot" style="background:var(--red);"></span>利息</span>
+          <span><span class="dot" style="background:var(--gold);"></span>本金</span>
+        </div>
+        <div id="chartHost"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title"><div class="bar"></div>利率敏感度</div>
+      <table id="sensTable"></table>
+    </div>
+
+  </div>
+
+  <div class="foot-note">
+    本試算結果僅供參考，實際貸款額度、利率與月付金額，仍以銀行核貸與合約條件為準。<br>
+    寬限期內僅繳付利息，本金於寬限期後開始攤還，月付金額將提高。
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- state ----------
+  var state = {
+    mode: 'reverse',
+    termR: 30, graceR: 0, downR: 20,
+    termF: 30, graceF: 0, downF: 20
+  };
+
+  // ---------- helpers ----------
+  function fmt(n){
+    n = Math.round(n);
+    return n.toLocaleString('en-US');
+  }
+  function toWan(n){
+    return (n/10000).toLocaleString('en-US', {maximumFractionDigits:1});
+  }
+  function parseNum(str){
+    if(!str) return 0;
+    var v = parseFloat(String(str).replace(/[^0-9.\-]/g,''));
+    return isNaN(v) ? 0 : v;
+  }
+  function annuityPayment(P, r, n){
+    if(n<=0) return 0;
+    if(r===0) return P/n;
+    var f = Math.pow(1+r, n);
+    return P * r * f / (f-1);
+  }
+  function maxLoanFromPayment(M, r, n, g){
+    var nAfter = n - g;
+    if(nAfter<=0) return 0;
+    if(r===0) return M * nAfter;
+    var f = Math.pow(1+r, nAfter);
+    return M * (f-1) / (r*f);
+  }
+  function buildSchedule(P, r, n, g){
+    // returns yearly aggregated {year, principalPaid, interestPaid, balanceEnd}
+    var years = [];
+    var balance = P;
+    var totalInterest = 0;
+    var y = 1;
+    var monthsInYear = 0, intYear=0, prinYear=0;
+    for(var m=1; m<=n; m++){
+      var interest, principal, payment;
+      if(m <= g){
+        interest = balance * r;
+        principal = 0;
+        payment = interest;
+      } else {
+        var nAfter = n - g;
+        payment = annuityPayment(P, r, nAfter);
+        interest = balance * r;
+        principal = payment - interest;
+        if(principal > balance) principal = balance;
+      }
+      balance -= principal;
+      if(balance < 0) balance = 0;
+      totalInterest += interest;
+      intYear += interest; prinYear += principal;
+      monthsInYear++;
+      if(monthsInYear === 12 || m === n){
+        years.push({year:y, principal:prinYear, interest:intYear, balance:balance});
+        y++; monthsInYear=0; intYear=0; prinYear=0;
+      }
+    }
+    return {years: years, totalInterest: totalInterest};
+  }
+  function loanInfo(P, r, n, g){
+    var gracePayment = g>0 ? P*r : null;
+    var nAfter = n-g;
+    var postPayment = annuityPayment(P, r, nAfter);
+    var sched = buildSchedule(P, r, n, g);
+    return {
+      gracePayment: gracePayment,
+      postPayment: postPayment,
+      totalInterest: sched.totalInterest,
+      totalPayment: sched.totalInterest + P,
+      schedule: sched.years
+    };
+  }
+
+  // ---------- UI: mode tabs ----------
+  var tabReverse = document.getElementById('tabReverse');
+  var tabForward = document.getElementById('tabForward');
+  var panelReverse = document.getElementById('panelReverse');
+  var panelForward = document.getElementById('panelForward');
+
+  function setMode(mode){
+    state.mode = mode;
+    if(mode==='reverse'){
+      tabReverse.classList.add('active'); tabForward.classList.remove('active');
+      panelReverse.style.display=''; panelForward.style.display='none';
+    } else {
+      tabForward.classList.add('active'); tabReverse.classList.remove('active');
+      panelForward.style.display=''; panelReverse.style.display='none';
+    }
+    hideResults();
+  }
+  tabReverse.addEventListener('click', function(){ setMode('reverse'); });
+  tabForward.addEventListener('click', function(){ setMode('forward'); });
+
+  // ---------- UI: quick amount chips (single-select, feeds an input) ----------
+  function wireAmountChips(containerId, inputId){
+    var container = document.getElementById(containerId);
+    var input = document.getElementById(inputId);
+    container.querySelectorAll('.chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        container.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+        chip.classList.add('selected');
+        input.value = fmt(parseFloat(chip.getAttribute('data-val')));
+      });
+    });
+    input.addEventListener('input', function(){
+      container.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+    });
+  }
+  wireAmountChips('budgetChips','monthlyBudget');
+  wireAmountChips('loanChips','loanAmount');
+
+  // format money inputs with thousands separators as user types
+  ['monthlyBudget','loanAmount','monthlyIncomeR','monthlyIncomeF'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('blur', function(){
+      var v = parseNum(el.value);
+      el.value = v ? fmt(v) : '';
+    });
+  });
+
+  // ---------- UI: pill groups (term / grace / down payment) ----------
+  function wirePillGroup(groupName, customWrapId, customInputId, stateKey, onCustomDefault){
+    var group = document.querySelector('[data-group="'+groupName+'"]');
+    var customWrap = document.getElementById(customWrapId);
+    var customInput = document.getElementById(customInputId);
+    group.querySelectorAll('.chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        group.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+        chip.classList.add('selected');
+        var val = chip.getAttribute('data-val');
+        if(val === 'custom'){
+          customWrap.classList.add('show');
+          state[stateKey] = parseFloat(customInput.value) || onCustomDefault;
+        } else {
+          customWrap.classList.remove('show');
+          state[stateKey] = parseFloat(val);
+        }
+      });
+    });
+    customInput.addEventListener('input', function(){
+      state[stateKey] = parseFloat(customInput.value) || 0;
+    });
+  }
+  wirePillGroup('termR','termRCustomWrap','termRCustom','termR',35);
+  wirePillGroup('graceR','graceRCustomWrap','graceRCustom','graceR',2);
+  wirePillGroup('downR','downRCustomWrap','downRCustom','downR',25);
+  wirePillGroup('termF','termFCustomWrap','termFCustom','termF',35);
+  wirePillGroup('graceF','graceFCustomWrap','graceFCustom','graceF',2);
+  wirePillGroup('downF','downFCustomWrap','downFCustom','downF',25);
+
+  // ---------- reset ----------
+  document.getElementById('btnReset').addEventListener('click', function(){
+    ['monthlyBudget','loanAmount','monthlyIncomeR','monthlyIncomeF'].forEach(function(id){
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('rate').value = '2.2';
+    document.querySelectorAll('.chip-row .chip, [data-group] .chip').forEach(function(c){ c.classList.remove('selected'); });
+    document.querySelector('[data-group="termR"] [data-val="30"]').classList.add('selected');
+    document.querySelector('[data-group="termF"] [data-val="30"]').classList.add('selected');
+    document.querySelector('[data-group="graceR"] [data-val="0"]').classList.add('selected');
+    document.querySelector('[data-group="graceF"] [data-val="0"]').classList.add('selected');
+    document.querySelector('[data-group="downR"] [data-val="20"]').classList.add('selected');
+    document.querySelector('[data-group="downF"] [data-val="20"]').classList.add('selected');
+    ['termRCustomWrap','graceRCustomWrap','downRCustomWrap','termFCustomWrap','graceFCustomWrap','downFCustomWrap'].forEach(function(id){
+      document.getElementById(id).classList.remove('show');
+    });
+    state.termR=30; state.graceR=0; state.downR=20;
+    state.termF=30; state.graceF=0; state.downF=20;
+    hideResults();
+  });
+
+  function hideResults(){
+    document.getElementById('results').classList.remove('show');
+  }
+
+  // ---------- affordability badge ----------
+  function affordabilityBadge(payment, income){
+    if(!income || income<=0) return '';
+    var ratio = payment/income;
+    var pct = (ratio*100).toFixed(1);
+    var cls = 'green', label='負擔輕鬆';
+    if(ratio>0.4){ cls='red'; label='負擔偏高'; }
+    else if(ratio>1/3){ cls='amber'; label='負擔略高'; }
+    return '<span class="badge '+cls+'">月付佔月收入 '+pct+'%・'+label+'</span>';
+  }
+
+  // ---------- chart (SVG skyline area: interest vs principal per year) ----------
+  function renderChart(years){
+    var host = document.getElementById('chartHost');
+    host.innerHTML = '';
+    if(!years.length) return;
+    var w = 840, h = 220, padL=44, padB=26, padT=10, padR=10;
+    var maxTotal = 0;
+    years.forEach(function(y){ maxTotal = Math.max(maxTotal, y.principal+y.interest); });
+    if(maxTotal<=0) maxTotal = 1;
+    var innerW = w - padL - padR;
+    var innerH = h - padT - padB;
+    var n = years.length;
+    var stepX = innerW / n;
+
+    function yFor(v){ return padT + innerH - (v/maxTotal)*innerH; }
+
+    var interestPts = 'M ' + padL + ',' + yFor(0);
+    var stackPts = 'M ' + padL + ',' + yFor(0);
+    var interestPath = padL+','+(padT+innerH);
+    var totalPath = padL+','+(padT+innerH);
+
+    var ptsInterest = [];
+    var ptsTotal = [];
+    for(var i=0;i<n;i++){
+      var x = padL + i*stepX + stepX/2;
+      ptsInterest.push([x, yFor(years[i].interest)]);
+      ptsTotal.push([x, yFor(years[i].interest+years[i].principal)]);
+    }
+
+    function toAreaPath(pts, baseY){
+      var d = 'M ' + padL + ',' + baseY;
+      pts.forEach(function(p){ d += ' L ' + p[0].toFixed(1) + ',' + p[1].toFixed(1); });
+      d += ' L ' + (padL+innerW) + ',' + baseY + ' Z';
+      return d;
+    }
+    var baseY = padT+innerH;
+    var interestArea = toAreaPath(ptsInterest, baseY);
+    var totalArea = toAreaPath(ptsTotal, baseY);
+
+    var labelEvery = Math.max(1, Math.ceil(n/8));
+    var xLabels = '';
+    for(var j=0;j<n;j+=labelEvery){
+      var lx = padL + j*stepX + stepX/2;
+      xLabels += '<text x="'+lx.toFixed(1)+'" y="'+(h-8)+'" font-size="10.5" fill="#8a8074" font-family="IBM Plex Mono, monospace" text-anchor="middle">'+years[j].year+'</text>';
+    }
+
+    var svg = ''+
+      '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="display:block;">'+
+        '<line x1="'+padL+'" y1="'+baseY+'" x2="'+(padL+innerW)+'" y2="'+baseY+'" stroke="#E6DDC9" stroke-width="1"/>'+
+        '<path d="'+totalArea+'" fill="#B08627" fill-opacity="0.28"/>'+
+        '<path d="'+interestArea+'" fill="#A5352B" fill-opacity="0.55"/>'+
+        xLabels+
+        '<text x="'+padL+'" y="'+(padT+10)+'" font-size="10.5" fill="#8a8074" font-family=\'IBM Plex Mono, monospace\'>年度本息結構（元）</text>'+
+      '</svg>';
+    host.innerHTML = svg;
+  }
+
+  // ---------- main calc ----------
+  document.getElementById('btnCalc').addEventListener('click', function(){
+    var rate = parseNum(document.getElementById('rate').value);
+    var r = rate/100/12;
+    if(rate<=0){ alert('請輸入年利率'); return; }
+
+    if(state.mode === 'reverse'){
+      var M = parseNum(document.getElementById('monthlyBudget').value);
+      if(M<=0){ alert('請輸入每月可繳金額'); return; }
+      var term = state.termR, grace = state.graceR, down = state.downR;
+      if(grace >= term){ alert('寬限期需小於貸款年限'); return; }
+      var income = parseNum(document.getElementById('monthlyIncomeR').value);
+
+      var n = term*12, g = grace*12;
+      var P = maxLoanFromPayment(M, r, n, g);
+      var info = loanInfo(P, r, n, g);
+      var price = P / (1 - down/100);
+      var downPayment = price - P;
+
+      renderHero({
+        label: '建議可貸金額（本金）',
+        big: fmt(P),
+        bigUnit: '元　約 '+toWan(P)+' 萬',
+        sub: '依每月可繳 '+fmt(M)+' 元、年利率 '+rate+'%、貸款 '+term+' 年'+(grace>0? '、寬限期 '+grace+' 年':'')+' 反推',
+        stats: [
+          {k:'建議房屋總價（頭期款 '+down+'%）', v: fmt(price), unit:'元'},
+          {k:'需準備自備款', v: fmt(downPayment), unit:'元'},
+          {k:'寬限期內月付（利息）', v: info.gracePayment!=null ? fmt(info.gracePayment)+' 元' : '—'},
+          {k:'寬限期後月付（本息）', v: fmt(info.postPayment)+' 元'}
+        ]
+      });
+
+      var badgeHtml = affordabilityBadge(info.postPayment, income);
+
+      var statCards = [
+        {k:'總繳利息', v: fmt(info.totalInterest), unit:'元'},
+        {k:'總還款金額', v: fmt(info.totalPayment), unit:'元'},
+        {k:'月付負擔評估', vHtml: badgeHtml || '<span style="color:var(--ink-faint);font-size:13px;">填寫月收入即可評估</span>'}
+      ];
+      renderStatCards(statCards);
+
+      // term comparison table (fixed M, vary term)
+      var termRows = [20,30,40].map(function(t){
+        var nn=t*12, gg=Math.min(grace, t-1)*12;
+        var pp = maxLoanFromPayment(M, r, nn, gg);
+        var ii = loanInfo(pp, r, nn, gg);
+        return {t:t, loan:pp, payment:ii.postPayment, price: pp/(1-down/100)};
+      });
+      renderTable('termTable', ['貸款年限','可貸金額','建議房屋總價','寬限後月付'],
+        termRows.map(function(row){
+          return {cells:[row.t+' 年', fmt(row.loan)+' 元', fmt(row.price)+' 元', fmt(row.payment)+' 元'], highlight: row.t===term};
+        }));
+
+      // down payment comparison (fixed P, vary down%)
+      var downRows = [20,30,40].map(function(d){
+        var pr = P/(1-d/100);
+        return {d:d, price:pr, down:pr-P};
+      });
+      document.getElementById('downPanel').style.display='';
+      renderTable('downTable', ['頭期款比例','建議房屋總價','自備款'],
+        downRows.map(function(row){
+          return {cells:[row.d+'%', fmt(row.price)+' 元', fmt(row.down)+' 元'], highlight: row.d===down};
+        }));
+
+      renderChart(info.schedule);
+      renderSensitivity(P, n, g, rate, 'reverse', M);
+
+    } else {
+      var P2 = parseNum(document.getElementById('loanAmount').value);
+      if(P2<=0){ alert('請輸入貸款金額'); return; }
+      var term2 = state.termF, grace2 = state.graceF, down2 = state.downF;
+      if(grace2 >= term2){ alert('寬限期需小於貸款年限'); return; }
+      var income2 = parseNum(document.getElementById('monthlyIncomeF').value);
+
+      var n2 = term2*12, g2 = grace2*12;
+      var info2 = loanInfo(P2, r, n2, g2);
+      var price2 = P2/(1-down2/100);
+      var downPayment2 = price2 - P2;
+
+      renderHero({
+        label: '寬限期後每月應繳（本息）',
+        big: fmt(info2.postPayment),
+        bigUnit: '元',
+        sub: '依貸款 '+fmt(P2)+' 元、年利率 '+rate+'%、貸款 '+term2+' 年'+(grace2>0? '、寬限期 '+grace2+' 年':'')+' 計算',
+        stats: [
+          {k:'寬限期內月付（利息）', v: info2.gracePayment!=null? fmt(info2.gracePayment)+' 元' : '無寬限期'},
+          {k:'總繳利息', v: fmt(info2.totalInterest), unit:'元'},
+          {k:'總還款金額', v: fmt(info2.totalPayment), unit:'元'},
+          {k:'推算房屋總價（頭期款 '+down2+'%）', v: fmt(price2), unit:'元'}
+        ]
+      });
+
+      var badgeHtml2 = affordabilityBadge(info2.postPayment, income2);
+      renderStatCards([
+        {k:'自備款（頭期款 '+down2+'%）', v: fmt(downPayment2), unit:'元'},
+        {k:'平均每年還款利息', v: fmt(info2.totalInterest/term2), unit:'元'},
+        {k:'月付負擔評估', vHtml: badgeHtml2 || '<span style="color:var(--ink-faint);font-size:13px;">填寫月收入即可評估</span>'}
+      ]);
+
+      var termRows2 = [20,30,40].map(function(t){
+        var nn=t*12, gg=Math.min(grace2, t-1)*12;
+        var ii = loanInfo(P2, r, nn, gg);
+        return {t:t, payment:ii.postPayment, totalInterest: ii.totalInterest};
+      });
+      renderTable('termTable', ['貸款年限','寬限後月付','總繳利息'],
+        termRows2.map(function(row){
+          return {cells:[row.t+' 年', fmt(row.payment)+' 元', fmt(row.totalInterest)+' 元'], highlight: row.t===term2};
+        }));
+
+      document.getElementById('downPanel').style.display='';
+      var downRows2 = [20,30,40].map(function(d){
+        var pr = P2/(1-d/100);
+        return {d:d, price:pr, down:pr-P2};
+      });
+      renderTable('downTable', ['頭期款比例','推算房屋總價','自備款'],
+        downRows2.map(function(row){
+          return {cells:[row.d+'%', fmt(row.price)+' 元', fmt(row.down)+' 元'], highlight: row.d===down2};
+        }));
+
+      renderChart(info2.schedule);
+      renderSensitivity(P2, n2, g2, rate, 'forward', null);
+    }
+
+    document.getElementById('results').classList.add('show');
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  function renderHero(cfg){
+    var html = ''+
+      '<div class="label">'+cfg.label+'</div>'+
+      '<div class="big">'+cfg.big+' <small>'+cfg.bigUnit+'</small></div>'+
+      '<div class="sub">'+cfg.sub+'</div>'+
+      '<div class="hero-grid">'+
+        cfg.stats.map(function(s){
+          return '<div class="hero-stat"><div class="k">'+s.k+'</div><div class="v">'+s.v+(s.unit?' <small>'+s.unit+'</small>':'')+'</div></div>';
+        }).join('')+
+      '</div>';
+    document.getElementById('heroBlock').innerHTML = html;
+  }
+
+  function renderStatCards(cards){
+    var html = cards.map(function(c){
+      return '<div class="stat-card"><div class="k">'+c.k+'</div><div class="v">'+(c.vHtml ? c.vHtml : c.v+(c.unit?' <small>'+c.unit+'</small>':''))+'</div></div>';
+    }).join('');
+    document.getElementById('statCards').innerHTML = html;
+  }
+
+  function renderTable(tableId, headers, rows){
+    var thead = '<thead><tr>'+headers.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead>';
+    var tbody = '<tbody>'+rows.map(function(r){
+      return '<tr class="'+(r.highlight?'highlight':'')+'">'+r.cells.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';
+    }).join('')+'</tbody>';
+    document.getElementById(tableId).innerHTML = thead+tbody;
+  }
+
+  function renderSensitivity(P, n, g, baseRate, mode, M){
+    var deltas = [-0.5,-0.25,0,0.25,0.5];
+    var rows = deltas.map(function(d){
+      var rr = (baseRate+d)/100/12;
+      if(mode==='reverse'){
+        var pp = maxLoanFromPayment(M, rr, n, g);
+        return {label:(baseRate+d).toFixed(2)+'%'+(d===0?'（目前）':''), a: fmt(pp)+' 元', b: '可貸金額', highlight:d===0};
+      } else {
+        var nAfter=n-g;
+        var pay = annuityPayment(P, rr, nAfter);
+        return {label:(baseRate+d).toFixed(2)+'%'+(d===0?'（目前）':''), a: fmt(pay)+' 元', b:'寬限後月付', highlight:d===0};
+      }
+    });
+    var headerLabel = mode==='reverse' ? '可貸金額' : '寬限期後月付';
+    renderTable('sensTable', ['年利率', headerLabel],
+      rows.map(function(r){ return {cells:[r.label, r.a], highlight:r.highlight}; }));
+  }
+
+})();
+</script>
+</body>
+</html>
